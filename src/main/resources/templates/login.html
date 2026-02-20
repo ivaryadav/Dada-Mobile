@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Dada Mobile - Login</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            height:100vh;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            background: linear-gradient(-45deg, #1e3c72, #2a5298, #0f2027, #203a43);
+            background-size:400% 400%;
+            animation: gradientBG 15s ease infinite;
+            overflow:hidden;
+        }
+
+        @keyframes gradientBG {
+            0% {background-position:0% 50%;}
+            50% {background-position:100% 50%;}
+            100% {background-position:0% 50%;}
+        }
+
+        .floating {
+            position:absolute;
+            width:200px;
+            height:200px;
+            background: rgba(255,255,255,0.1);
+            border-radius:50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .floating:nth-child(1){ top:10%; left:15%; }
+        .floating:nth-child(2){ bottom:15%; right:20%; animation-delay:2s; }
+
+        @keyframes float {
+            0%,100% {transform: translateY(0);}
+            50% {transform: translateY(-20px);}
+        }
+
+        .glass-card {
+            backdrop-filter: blur(15px);
+            background: rgba(255,255,255,0.1);
+            border-radius:20px;
+            padding:40px;
+            width:350px;
+            color:white;
+            box-shadow:0 8px 32px rgba(0,0,0,0.3);
+        }
+
+        .glass-card h2 {
+            text-align:center;
+            margin-bottom:25px;
+            font-weight:600;
+        }
+
+        .form-control {
+            width:100%;
+            padding:12px;
+            margin-bottom:15px;
+            border:none;
+            border-radius:10px;
+            outline:none;
+        }
+
+        .btn-login {
+            width:100%;
+            padding:12px;
+            border:none;
+            border-radius:10px;
+            background: linear-gradient(135deg,#36d1dc,#5b86e5);
+            color:white;
+            font-weight:600;
+            cursor:pointer;
+            transition:0.3s;
+        }
+
+        .btn-login:hover {
+            transform: scale(1.05);
+            box-shadow:0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .error {
+            color:#ff6b6b;
+            text-align:center;
+            margin-bottom:10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="floating"></div>
+<div class="floating"></div>
+
+<div class="glass-card">
+    <h2>📱 Dada Mobile</h2>
+
+    <div th:if="${param.error}" class="error">
+        Invalid username or password
+    </div>
+
+    <form th:action="@{/login}" method="post">
+        <input class="form-control" type="text" name="username" placeholder="Username" required>
+        <input class="form-control" type="password" name="password" placeholder="Password" required>
+        <button class="btn-login">Login</button>
+    </form>
+</div>
+
+</body>
+</html>

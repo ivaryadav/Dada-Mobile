@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Create Invoice - Dada Mobile</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <script>
+        function calculateTotal() {
+
+            let rows = document.querySelectorAll(".phone-row");
+            let total = 0;
+
+            rows.forEach(row => {
+                let price = parseFloat(row.dataset.price);
+                let qty = parseInt(row.querySelector(".qty").value) || 0;
+                total += price * qty;
+            });
+
+            document.getElementById("subtotal").innerText = total.toFixed(2);
+
+            let gst = total * 0.18;
+            document.getElementById("gst").innerText = gst.toFixed(2);
+
+            let finalAmount = total + gst;
+            document.getElementById("finalAmount").innerText = finalAmount.toFixed(2);
+        }
+    </script>
+</head>
+
+<body class="container mt-4">
+
+<h2>🧾 Dada Mobile - Create Invoice</h2>
+
+<form action="/create-invoice" method="post">
+
+    <!-- CUSTOMER -->
+    <div class="card p-4 mb-4">
+        <h5>Customer Details</h5>
+        <div class="row g-3">
+            <div class="col-md-3">
+                <input class="form-control" name="name" placeholder="Customer Name" required>
+            </div>
+            <div class="col-md-3">
+                <input class="form-control" name="mobile" placeholder="Mobile" required>
+            </div>
+            <div class="col-md-3">
+                <input class="form-control" name="gstNumber" placeholder="GST Number">
+            </div>
+            <div class="col-md-3">
+                <input class="form-control" name="address" placeholder="Address">
+            </div>
+        </div>
+    </div>
+
+    <!-- PHONES -->
+    <div class="card p-4 mb-4">
+        <h5>Select Phones</h5>
+
+        <table class="table table-bordered">
+            <thead class="table-dark">
+            <tr>
+                <th>Brand</th>
+                <th>Model</th>
+                <th>Available</th>
+                <th>Price</th>
+                <th>Quantity</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr th:each="phone : ${phones}"
+                th:if="${phone.quantity > 0}"
+                class="phone-row"
+                th:data-price="${phone.sellingPrice}">
+
+                <td th:text="${phone.brand}"></td>
+                <td th:text="${phone.model}"></td>
+                <td th:text="${phone.quantity}"></td>
+                <td th:text="'₹' + ${phone.sellingPrice}"></td>
+
+                <td>
+                    <input type="hidden" name="phoneId" th:value="${phone.id}">
+
+                    <input type="number"
+                           name="quantity"
+                           class="form-control qty"
+                           min="0"
+                           th:max="${phone.quantity}"
+                           value="0"
+                           onchange="calculateTotal()">
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- TOTAL -->
+    <div class="card p-4 mb-4">
+        <h5>Bill Summary</h5>
+
+        <p>Subtotal: ₹<span id="subtotal">0.00</span></p>
+        <p>GST (18%): ₹<span id="gst">0.00</span></p>
+        <h4>Total: ₹<span id="finalAmount">0.00</span></h4>
+    </div>
+
+    <!-- PAYMENT -->
+    <div class="card p-4 mb-4">
+        <h5>Payment</h5>
+
+        <div class="row g-3">
+            <div class="col-md-4">
+                <select name="paymentMethod" class="form-control" required>
+                    <option value="">Select Payment Method</option>
+                    <option value="Cash">Cash</option>
+                    <option value="GPay">GPay</option>
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <input type="number"
+                       step="0.01"
+                       name="paidAmount"
+                       class="form-control"
+                       placeholder="Paid Amount"
+                       required>
+            </div>
+        </div>
+    </div>
+
+    <button class="btn btn-primary btn-lg">Generate Invoice</button>
+    <a href="/" class="btn btn-secondary btn-lg">Cancel</a>
+
+</form>
+
+</body>
+</html>
